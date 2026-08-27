@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Déployer des Pages HTML sur GitLab Éducation</title>
+    <style>
+        :root {
+            --primary: #fc6d26;
+            --primary-dark: #e05d00;
+            --secondary: #1e88e5;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --code-bg: #f5f5f5;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --radius: 8px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; padding: 30px 0; text-align: center; margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+        header h1 { font-size: 2rem; margin-bottom: 10px; }
+        header p { font-size: 1.1rem; opacity: 0.9; }
+        .progress-bar {
+            display: flex; justify-content: space-between; margin-bottom: 20px;
+            flex-wrap: wrap; gap: 10px;
+        }
+        .progress-step {
+            flex: 1; min-width: 100px; text-align: center; padding: 10px;
+            border-radius: var(--radius); background: var(--light); cursor: pointer;
+            transition: all 0.3s; border: 2px solid transparent;
+        }
+        .progress-step.active { background: var(--primary); color: white; }
+        .progress-step.completed { background: var(--success); color: white; }
+        .progress-step:hover:not(.active):not(.completed) { background: #e9ecef; }
+        .step-number { display: block; font-size: 1.2rem; font-weight: bold; }
+        .content-section { display: none; animation: fadeIn 0.5s; }
+        .content-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .section-card {
+            background: white; padding: 25px; border-radius: var(--radius);
+            box-shadow: var(--shadow); margin-bottom: 20px;
+        }
+        .section-card h2 { color: var(--primary); margin-bottom: 15px; font-size: 1.5rem; }
+        .section-card h3 { color: var(--secondary); margin: 20px 0 10px 0; font-size: 1.2rem; }
+        .section-card p { margin-bottom: 10px; color: #555; }
+        .section-card ul, .section-card ol { margin: 10px 0; padding-left: 20px; }
+        .section-card li { margin-bottom: 5px; }
+        .code-block {
+            background: var(--code-bg); border: 1px solid #ddd; border-radius: var(--radius);
+            padding: 12px; margin: 15px 0; overflow-x: auto; position: relative;
+        }
+        .code-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .code-title { font-family: monospace; font-size: 0.85rem; color: #666; }
+        .copy-btn {
+            background: var(--secondary); color: white; border: none; padding: 5px 10px;
+            border-radius: 4px; cursor: pointer; font-size: 0.8rem; transition: all 0.3s;
+        }
+        .copy-btn:hover { background: var(--primary); }
+        pre { font-family: 'Courier New', monospace; line-height: 1.4; white-space: pre-wrap; word-wrap: break-word; }
+        code { font-family: 'Courier New', monospace; background: var(--code-bg); padding: 2px 5px; border-radius: 3px; }
+        .btn {
+            display: inline-block; background: var(--primary); color: white; padding: 10px 20px;
+            border: none; border-radius: var(--radius); cursor: pointer; text-decoration: none;
+            transition: all 0.3s; margin: 8px 5px; font-size: 0.95rem;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--secondary); }
+        .btn-secondary:hover { background: #1976d2; }
+        .alert {
+            padding: 12px; border-radius: var(--radius); margin: 15px 0;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .alert-info { background: #e3f2fd; border-left: 4px solid var(--secondary); color: #0d47a1; }
+        .alert-success { background: #e8f5e9; border-left: 4px solid var(--success); color: #2e7d32; }
+        .alert-warning { background: #fff3e0; border-left: 4px solid var(--warning); color: #e65100; }
+        .alert-danger { background: #ffebee; border-left: 4px solid var(--danger); color: #c62828; }
+        .quiz-container { background: #f8f9fa; padding: 15px; border-radius: var(--radius); margin: 15px 0; }
+        .quiz-question { font-weight: bold; margin-bottom: 12px; }
+        .quiz-option { display: flex; align-items: center; gap: 10px; padding: 10px; background: white; border: 2px solid #ddd; border-radius: var(--radius); cursor: pointer; margin-bottom: 8px; }
+        .quiz-option:hover { border-color: var(--primary); }
+        .quiz-option.selected { border-color: var(--success); background: #e8f5e9; }
+        .quiz-feedback { margin-top: 12px; padding: 10px; border-radius: var(--radius); display: none; }
+        .quiz-feedback.show { display: block; }
+        .navigation { display: flex; justify-content: space-between; margin-top: 25px; }
+        .nav-btn {
+            padding: 12px 25px; font-size: 0.95rem; border-radius: var(--radius);
+            cursor: pointer; transition: all 0.3s; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .nav-btn.prev { background: #e0e0e0; color: #333; }
+        .nav-btn.prev:hover:not(:disabled) { background: #bdbdbd; }
+        .nav-btn.next { background: var(--primary); color: white; }
+        .nav-btn.next:hover:not(:disabled) { background: var(--primary-dark); }
+        .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .checkbox-list { margin: 15px 0; }
+        .checkbox-item { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 10px; background: white; border-radius: var(--radius); border: 1px solid #ddd; }
+        .checkbox-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+        .checkbox-item.checked { background: #e8f5e9; border-color: var(--success); }
+        .faq-item { background: white; border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+        .faq-question { padding: 12px; background: var(--light); cursor: pointer; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .faq-answer { padding: 12px; display: none; }
+        .faq-answer.show { display: block; }
+        .faq-toggle { transition: transform 0.3s; }
+        .faq-item.open .faq-toggle { transform: rotate(180deg); }
+        .step-indicator { display: inline-block; width: 25px; height: 25px; background: var(--primary); color: white; border-radius: 50%; text-align: center; line-height: 25px; font-weight: bold; margin-right: 8px; font-size: 0.85rem; }
+        .quick-links { display: flex; justify-content: center; gap: 10px; margin: 15px 0; flex-wrap: wrap; }
+        .quick-link { padding: 6px 12px; background: white; border: 2px solid var(--secondary); color: var(--secondary); text-decoration: none; border-radius: var(--radius); font-size: 0.85rem; }
+        .quick-link:hover { background: var(--secondary); color: white; }
+        footer { text-align: center; padding: 20px; margin-top: 20px; background: white; border-radius: var(--radius); box-shadow: var(--shadow); color: #666; font-size: 0.9rem; }
+        @media (max-width: 768px) {
+            .progress-bar { flex-direction: column; }
+            .progress-step { min-width: 100%; }
+            .navigation { flex-direction: column; gap: 10px; }
+            .nav-btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🚀 Déployer des Pages HTML sur GitLab Éducation</h1>
+            <p>Tutoriel interactif pour héberger vos sites web sur forge.apps.education.fr</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="progress-bar">
+            <div class="progress-step active" data-step="0"><span class="step-number">1</span><span>Préparation</span></div>
+            <div class="progress-step" data-step="1"><span class="step-number">2</span><span>Créer dépôt</span></div>
+            <div class="progress-step" data-step="2"><span class="step-number">3</span><span>Fichiers</span></div>
+            <div class="progress-step" data-step="3"><span class="step-number">4</span><span>Configurer</span></div>
+            <div class="progress-step" data-step="4"><span class="step-number">5</span><span>Déployer</span></div>
+            <div class="progress-step" data-step="5"><span class="step-number">6</span><span>Vérifier</span></div>
+            <div class="progress-step" data-step="6"><span class="step-number">7</span><span>Exercices</span></div>
+        </div>
+
+        <!-- Étape 1 -->
+        <div class="content-section active" id="step-0">
+            <div class="section-card">
+                <h2><span class="step-indicator">1</span> Préparation</h2>
+                <div class="alert alert-info">ℹ️ Bienvenue ! Ce tutoriel vous guide pour déployer vos pages HTML sur <a href="https://forge.apps.education.fr/" target="_blank">GitLab Éducation</a>.</div>
+                <h3>✅ Prérequis</h3>
+                <div class="checkbox-list">
+                    <div class="checkbox-item"><input type="checkbox" id="prereq-1"><label for="prereq-1">Compte sur <a href="https://forge.apps.education.fr/" target="_blank">forge.apps.education.fr</a></label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="prereq-2"><label for="prereq-2">Fichiers HTML/CSS/JS prêts</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="prereq-3"><label for="prereq-3"><a href="https://git-scm.com/downloads" target="_blank">Git</a> installé</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="prereq-4"><label for="prereq-4">Connaissances basiques de la ligne de commande</label></div>
+                </div>
+                <h3>📋 Ce que vous allez apprendre</h3>
+                <ul>
+                    <li>Créer un dépôt GitLab sur forge.apps.education.fr</li>
+                    <li>Configurer GitLab Pages pour héberger vos sites</li>
+                    <li>Déployer automatiquement vos pages HTML</li>
+                    <li>Accéder à votre site via une URL publique</li>
+                </ul>
+                <h3>🔧 Outils nécessaires</h3>
+                <p><strong>GitLab Éducation</strong> : <a href="https://forge.apps.education.fr/" target="_blank">forge.apps.education.fr</a><br>
+                <strong>Git</strong> : <a href="https://git-scm.com/downloads" target="_blank">Télécharger Git</a><br>
+                <strong>Éditeur</strong> : <a href="https://code.visualstudio.com/" target="_blank">VS Code</a> ou autre</p>
+                <div class="navigation"><button class="nav-btn next" onclick="nextStep()">→ Commencer</button></div>
+            </div>
+        </div>
+
+        <!-- Étape 2 -->
+        <div class="content-section" id="step-1">
+            <div class="section-card">
+                <h2><span class="step-indicator">2</span> Créer un dépôt GitLab</h2>
+                <div class="alert alert-info">📁 Un <strong>dépôt</strong> est un espace de stockage pour votre projet.</div>
+                <h3>🔹 Étapes</h3>
+                <ol>
+                    <li>Allez sur <a href="https://forge.apps.education.fr/" target="_blank"><strong>forge.apps.education.fr</strong></a></li>
+                    <li>Connectez-vous avec vos identifiants Éducation Nationale</li>
+                    <li>Cliquez sur <strong>"New project"</strong> (en haut à droite)</li>
+                    <li>Sélectionnez <strong>"Create blank project"</strong></li>
+                </ol>
+                <h3>⚙️ Configuration du projet</h3>
+                <ul>
+                    <li><strong>Project name</strong> : Donnez un nom explicite (ex: <code>mon-site-si</code>)</li>
+                    <li><strong>Visibility Level</strong> :
+                        <ul>
+                            <li><strong>Private</strong> : Seuls vous et les invités pouvez voir</li>
+                            <li><strong>Public</strong> : Accessible à tous (nécessaire pour GitLab Pages)</li>
+                        </ul>
+                    </li>
+                    <li><strong>Initialize repository with a README</strong> : ✅ Cochez cette case</li>
+                </ul>
+                <div class="alert alert-warning">⚠️ Pour que votre site soit accessible publiquement, votre projet doit être <strong>Public</strong> ou configurer l'accès public aux pages.</div>
+                <div class="navigation">
+                    <button class="nav-btn prev" onclick="prevStep()">← Retour</button>
+                    <button class="nav-btn next" onclick="nextStep()">→ Suite</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Étape 3 -->
+        <div class="content-section" id="step-2">
+            <div class="section-card">
+                <h2><span class="step-indicator">3</span> Préparer vos fichiers</h2>
+                <div class="alert alert-info">📄 Structure de base : votre site doit avoir au minimum un fichier <code>index.html</code>.</div>
+                <h3>🔹 Structure recommandée</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="code-title">Structure</span><button class="copy-btn" onclick="copyCode('structure')">Copier</button></div>
+                    <pre id="structure">mon-site/
+├── index.html      # Page d'accueil (obligatoire)
+├── about.html      # Page À propos
+├── css/
+│   └── style.css   # Feuille de style
+└── .gitlab-ci.yml  # Configuration Pages</pre>
+                </div>
+                <h3>🔹 Fichier index.html de base</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="code-title">index.html</span><button class="copy-btn" onclick="copyCode('html')">Copier</button></div>
+                    <pre id="html"><!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Site SI/NSI</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header><h1>Bienvenue sur mon site</h1></header>
+    <main>
+        <h2>Projets SI/NSI</h2>
+        <p>Voici mes projets...</p>
+    </main>
+    <footer><p>© 2024 - Mon Lycée</p></footer>
+</body>
+</html></pre>
+                </div>
+                <h3>🔹 Fichier .gitlab-ci.yml (ESSENTIEL)</h3>
+                <div class="code-block">
+                    <div class="code-header"><span class="code-title">.gitlab-ci.yml</span><button class="copy-btn" onclick="copyCode('ci')">Copier</button></div>
+                    <pre id="ci">image: alpine:latest
+
+pages:
+  stage: deploy
+  script:
+    - mkdir -p public
+    - cp -r * public/
+  artifacts:
+    paths:
+      - public
+  only:
+    - main</pre>
+                </div>
+                <div class="alert alert-warning">⚠️ Ce fichier indique à GitLab de copier tous vos fichiers dans le dossier <code>public</code> qui sera déployé.</div>
+                <div class="navigation">
+                    <button class="nav-btn prev" onclick="prevStep()">← Retour</button>
+                    <button class="nav-btn next" onclick="nextStep()">→ Suite</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Étape 4 -->
+        <div class="content-section" id="step-3">
+            <div class="section-card">
+                <h2><span class="step-indicator">4</span> Configurer GitLab Pages</h2>
+                <div class="alert alert-info">⚙️ GitLab Pages est un service gratuit pour héberger des sites web statiques.</div>
+                <h3>🔹 Vérifier la configuration</h3>
+                <ol>
+                    <li>Allez dans votre projet GitLab</li>
+                    <li>Cliquez sur <strong>"Settings"</strong> > <strong>"Pages"</strong></li>
+                    <li>Vérifiez <strong>"Pages access level"</strong> : sélectionnez <strong>"Everyone"</strong></li>
+                </ol>
+                <div class="alert alert-info">🌐 Votre site sera accessible via : <code>https://votre-utilisateur.gitlab.io/votre-projet</code></div>
+                <h3>🔹 Domaine personnalisé (optionnel)</h3>
+                <p>Dans <strong>Settings > Pages > Custom domains</strong>, ajoutez votre domaine (ex: mon-site.fr) et configurez votre DNS.</p>
+                <div class="navigation">
+                    <button class="nav-btn prev" onclick="prevStep()">← Retour</button>
+                    <button class="nav-btn next" onclick="nextStep()">→ Suite</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Étape 5 -->
+        <div class="content-section" id="step-4">
+            <div class="section-card">
+                <h2><span class="step-indicator">5</span> Déployer votre site</h2>
+                <div class="alert alert-info">🚀 Le déploiement consiste à pousser vos fichiers sur GitLab et déclencher GitLab Pages.</div>
+                <h3>🔹 Méthode 1 : Interface web (simple)</h3>
+                <ol>
+                    <li>Dans votre projet, cliquez sur <strong>"Add file"</strong> > <strong>"Upload file"</strong></li>
+                    <li>Glissez-déposez vos fichiers</li>
+                    <li>Ajoutez un message de commit</li>
+                    <li>Cliquez sur <strong>"Commit changes"</strong></li>
+                </ol>
+                <div class="alert alert-warning">⚠️ Cette méthode est simple mais peu pratique pour les mises à jour fréquentes.</div>
+                <h3>🔹 Méthode 2 : Git en ligne de commande (recommandé)</h3>
+                <ol>
+                    <li>Ouvrez un terminal (Terminal, CMD ou Git Bash)</li>
+                    <li>Naviguez vers votre projet : <div class="code-block"><pre>cd chemin/vers/mon-site</pre></div></li>
+                    <li>Initialisez Git : <div class="code-block"><pre>git init</pre></div></li>
+                    <li>Ajoutez vos fichiers : <div class="code-block"><pre>git add .</pre></div></li>
+                    <li>Faites un commit : <div class="code-block"><pre>git commit -m "Premier commit"</pre></div></li>
+                    <li>Ajoutez le remote (remplacez l'URL) : <div class="code-block"><pre>git remote add origin https://forge.apps.education.fr/votre-utilisateur/votre-projet.git</pre></div></li>
+                    <li>Poussez sur GitLab : <div class="code-block"><pre>git push -u origin main</pre></div></li>
+                </ol>
+                <div class="alert alert-success">✅ Vos fichiers sont sur GitLab. GitLab Pages va déployer automatiquement votre site.</div>
+                <div class="navigation">
+                    <button class="nav-btn prev" onclick="prevStep()">← Retour</button>
+                    <button class="nav-btn next" onclick="nextStep()">→ Suite</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Étape 6 -->
+        <div class="content-section" id="step-5">
+            <div class="section-card">
+                <h2><span class="step-indicator">6</span> Vérifier votre site</h2>
+                <div class="alert alert-success">🎉 Votre site devrait être en ligne !</div>
+                <h3>🔹 Trouver l'URL</h3>
+                <ol>
+                    <li>Allez dans votre projet GitLab</li>
+                    <li>Cliquez sur <strong>"Settings"</strong> > <strong>"Pages"</strong></li>
+                    <li>Votre URL s'affiche dans <strong>"Access"</strong></li>
+                </ol>
+                <div class="code-block"><pre>https://votre-utilisateur.gitlab.io/votre-projet</pre></div>
+                <h3>🔹 Problèmes courants</h3>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)"><span>🔴 404 Not Found</span><span class="faq-toggle">▼</span></div>
+                    <div class="faq-answer">Vérifiez que vous avez un fichier <code>index.html</code> et que votre pipeline CI/CD s'est exécutée avec succès.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)"><span>🟡 CSS/JS manquant</span><span class="faq-toggle">▼</span></div>
+                    <div class="faq-answer">Vérifiez les chemins dans vos fichiers HTML. Utilisez des chemins relatifs comme <code>css/style.css</code> et non <code>/css/style.css</code>.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)"><span>🟡 Site vide</span><span class="faq-toggle">▼</span></div>
+                    <div class="faq-answer">Vérifiez que votre pipeline est terminée (statut "Passed") et que le dossier <code>public</code> contient vos fichiers.</div>
+                </div>
+                <h3>🔹 Vérifier les logs</h3>
+                <p>Allez dans <strong>CI/CD > Pipelines</strong>, cliquez sur la dernière pipeline, puis sur <strong>"pages"</strong> pour voir les logs.</p>
+                <div class="navigation">
+                    <button class="nav-btn prev" onclick="prevStep()">← Retour</button>
+                    <button class="nav-btn next" onclick="nextStep()">→ Exercices</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Étape 7 -->
+        <div class="content-section" id="step-6">
+            <div class="section-card">
+                <h2><span class="step-indicator">7</span> Exercices pratiques</h2>
+                <div class="alert alert-success">🎓 Mettez en pratique vos connaissances !</div>
+                <h3>📋 Exercice 1 : Page personnelle</h3>
+                <p><strong>Objectif</strong> : Créer une page personnelle avec :</p>
+                <ul>
+                    <li>Page d'accueil (<code>index.html</code>)</li>
+                    <li>Page "À propos" (<code>about.html</code>)</li>
+                    <li>Fichier CSS pour le style</li>
+                    <li>Menu de navigation</li>
+                </ul>
+                <p><strong>Étapes</strong> :</p>
+                <ol>
+                    <li>Créer un dépôt sur GitLab Éducation</li>
+                    <li>Préparer les fichiers localement</li>
+                    <li>Ajouter <code>.gitlab-ci.yml</code></li>
+                    <li>Pousser sur GitLab</li>
+                    <li>Vérifier l'URL</li>
+                </ol>
+                <h3>📋 Exercice 2 : Site pour un projet SI</h3>
+                <p><strong>Objectif</strong> : Créer un site pour présenter un projet de Sciences de l'Ingénieur.</p>
+                <p><strong>Structure</strong> :</p>
+                <pre>projet-si/
+├── index.html
+├── documentation.html
+├── galerie.html
+├── css/
+│   └── style.css
+└── images/</pre>
+                <h3>📋 Exercice 3 : Site pour un projet NSI</h3>
+                <p><strong>Objectif</strong> : Créer un site pour un projet NSI avec :</p>
+                <ul>
+                    <li>Présentation de l'algorithme</li>
+                    <li>Page avec extraits de code</li>
+                    <li>Intégration JavaScript</li>
+                </ul>
+                <h3>💡 Conseils</h3>
+                <ul>
+                    <li>Commencez simple et testez localement</li>
+                    <li>Faites des commits fréquents</li>
+                    <li>Vérifiez les logs CI/CD en cas de problème</li>
+                </ul>
+                <h3>📚 Ressources</h3>
+                <div class="quick-links">
+                    <a href="https://docs.gitlab.com/ee/user/pages/" class="quick-link" target="_blank">Doc GitLab Pages</a>
+                    <a href="https://developer.mozilla.org/fr/docs/Web/HTML" class="quick-link" target="_blank">Doc HTML</a>
+                    <a href="https://developer.mozilla.org/fr/docs/Web/CSS" class="quick-link" target="_blank">Doc CSS</a>
+                </div>
+                <div class="navigation">
+                    <button class="nav-btn prev" onclick="prevStep()">← Retour</button>
+                    <button class="nav-btn next" onclick="nextStep()">→ Conclusion</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conclusion -->
+        <div class="content-section" id="step-7">
+            <div class="section-card">
+                <h2>🎉 Félicitations !</h2>
+                <div class="alert alert-success">✅ Vous savez maintenant déployer des pages HTML sur GitLab Éducation !</div>
+                <h3>📝 Récapitulatif</h3>
+                <ol>
+                    <li><strong>Créer un dépôt</strong> sur <a href="https://forge.apps.education.fr/" target="_blank">forge.apps.education.fr</a></li>
+                    <li><strong>Préparer vos fichiers</strong> avec <code>.gitlab-ci.yml</code></li>
+                    <li><strong>Configurer GitLab Pages</strong> dans les paramètres</li>
+                    <li><strong>Pousser vos fichiers</strong> avec Git</li>
+                    <li><strong>Vérifier</strong> et accéder à votre site</li>
+                </ol>
+                <h3>🔗 Liens utiles</h3>
+                <div class="quick-links">
+                    <a href="https://forge.apps.education.fr/" class="quick-link" target="_blank">GitLab Éducation</a>
+                    <a href="https://docs.gitlab.com/ee/user/pages/" class="quick-link" target="_blank">Documentation</a>
+                    <a href="https://git-scm.com/doc" class="quick-link" target="_blank">Doc Git</a>
+                </div>
+                <h3>🎓 Prochaines étapes</h3>
+                <ul>
+                    <li>Explorez les autres fonctionnalités de GitLab</li>
+                    <li>Apprenez Git avancé (branches, merges...)</li>
+                    <li>Créez des projets plus complexes</li>
+                    <li>Partagez vos créations !</li>
+                </ul>
+                <div class="navigation" style="justify-content: center;">
+                    <button class="nav-btn prev" onclick="prevStep()">← Retour</button>
+                    <button class="nav-btn next" onclick="goToStep(0)">🔄 Recommencer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p><strong>Tutoriel pour SI et NSI</strong> | Juin 2024 | Compatible tous navigateurs</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentStep = 0;
+        const totalSteps = 7;
+
+        function initProgress() {
+            document.querySelectorAll('.progress-step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index < currentStep) step.classList.add('completed');
+                else if (index === currentStep) step.classList.add('active');
+            });
+            document.querySelectorAll('.content-section').forEach((section, index) => {
+                section.classList.remove('active');
+                if (index === currentStep) section.classList.add('active');
+            });
+            localStorage.setItem('gitlabPagesTutorialStep', currentStep);
+        }
+
+        function goToStep(step) {
+            currentStep = step;
+            initProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps - 1) {
+                currentStep++;
+                goToStep(currentStep);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                goToStep(currentStep);
+            }
+        }
+
+        function loadProgress() {
+            const savedStep = localStorage.getItem('gitlabPagesTutorialStep');
+            if (savedStep !== null) {
+                currentStep = parseInt(savedStep);
+                if (currentStep >= 0 && currentStep < totalSteps) goToStep(currentStep);
+            }
+        }
+
+        function copyCode(elementId) {
+            const codeElement = document.getElementById(elementId);
+            const text = codeElement.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'Copié !';
+                setTimeout(() => { btn.textContent = originalText; }, 2000);
+            }).catch(err => alert('Copie échouée. Sélectionnez manuellement.'));
+        }
+
+        function toggleFaq(element) {
+            const faqItem = element.parentElement;
+            const answer = faqItem.querySelector('.faq-answer');
+            const isOpen = faqItem.classList.contains('open');
+            document.querySelectorAll('.faq-item').forEach(item => {
+                item.classList.remove('open');
+                item.querySelector('.faq-answer').classList.remove('show');
+            });
+            if (!isOpen) {
+                faqItem.classList.add('open');
+                answer.classList.add('show');
+            }
+        }
+
+        document.querySelectorAll('.checkbox-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                if (e.target.type !== 'checkbox') {
+                    const checkbox = this.querySelector('input[type="checkbox"]');
+                    checkbox.checked = !checkbox.checked;
+                }
+                this.classList.toggle('checked', this.querySelector('input[type="checkbox"]').checked);
+            });
+        });
+
+        document.querySelectorAll('.progress-step').forEach(step => {
+            step.addEventListener('click', function() {
+                goToStep(parseInt(this.getAttribute('data-step')));
+            });
+        });
+
+        window.addEventListener('DOMContentLoaded', loadProgress);
+    </script>
+</body>
+</html>
